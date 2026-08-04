@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WagosMatrix Indicator - Checkout</title>
+    <style>
+        /* CORE SETTINGS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        :root {
+            --bg-primary: #010409;
+            --bg-secondary: #030814;
+            --bg-card: #060d1e;
+            --border-color: #0f1e38;
+            --border-card: #0f1e38;
+            --text-primary: #ffffff;
+            --text-secondary: #8a9ba8;
+            --text-muted: #627585;
+            --accent-cyan: #00e5ff;
+            --accent-cyan-glow: rgba(0, 229, 255, 0.4);
+            --input-bg: #020408;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* NAVIGATION BAR */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 40px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 50px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: radial-gradient(circle, var(--accent-cyan-glow) 0%, rgba(0,0,0,0) 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.8));
+        }
+
+        .logo-text {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .site-logo {
+            height: 42px;
+            width: auto;
+            mix-blend-mode: screen;
+            object-fit: contain;
+        }
+
+        .brand-text {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+            color: #ffffff;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            transition: color 0.2s ease;
+            position: relative;
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            color: var(--accent-cyan);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent-cyan);
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+
+        /* HEADER */
+        .checkout-header {
+            text-align: center;
+            margin: 40px 0;
+            width: 100%;
+        }
+
+        .checkout-header h1 {
+            font-size: 2.2rem;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .checkout-header p {
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        /* CHECKOUT CONTAINER */
+        .checkout-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+            padding: 0 20px;
+            margin-bottom: 40px;
+        }
+
+        .card-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 30px;
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        /* ORDER SUMMARY STYLES */
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-card);
+            margin-bottom: 20px;
+        }
+
+        .product-logo {
+            width: 50px;
+            height: 50px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-card);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .product-details {
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .product-sub {
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+        }
+
+        .product-price {
+            font-weight: bold;
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+        }
+
+        .pricing-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .discount-badge {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .price-container {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .original-price {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .current-price {
+            color: var(--accent-cyan);
+        }
+
+
+
+        .summary-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .summary-list li {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .summary-list li span:last-child {
+            color: var(--text-primary);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-card);
+            padding-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .total-label {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .total-amount {
+            font-weight: bold;
+            font-size: 1.8rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+        .benefits-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .benefit-item svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--accent-cyan);
+        }
+
+        /* CHECKOUT CARD STYLES */
+        .checkout-card {
+            max-width: 520px;
+            margin: 20px auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 24px;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.1);
+        }
+
+        .checkout-card h2 {
+            margin-top: 0;
+            color: var(--accent-cyan);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .payment-box {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .box-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        code {
+            font-family: 'Courier New', monospace;
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            word-break: break-all;
+            margin-top: 4px;
+            background: rgba(0, 229, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 2px;
+        }
+
+        .copy-btn {
+            background: linear-gradient(90deg, #00b4d8, #00e5ff);
+            border: none;
+            color: #010409;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(90deg, #00d4e8, #00f5ff);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+
+        .divider {
+            border: 0;
+            height: 1px;
+            background: var(--border-card);
+            margin: 20px 0;
+        }
+
+        .telegram-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: #229ED9;
+            color: #ffffff;
+            text-align: center;
+            padding: 14px 0;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: background 0.2s ease;
+        }
+
+        .telegram-btn:hover {
+            background: #1c87ba;
+        }
+
+        /* MATRIX BACKGROUND */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                gap: 20px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+            }
+            .checkout-header h1 {
+                font-size: 1.5rem;
+                letter-spacing: 6px;
+            }
+            .checkout-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <a href="/index.html" class="logo-container">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 4l3 12h14l3-12-6 7-4-5-4 5-6-7z"/>
+                    <path d="M5 21h14"/>
+                </svg>
+            </div>
+            <span class="logo-text">WagosMatrix</span>
+        </a>
+
+        <ul class="nav-links">
+            <li class="nav-item">
+                <a href="/index.html" class="nav-link">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Home
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/guide.html" class="nav-link">
+                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Guide
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link active">
+                    <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    Pricing
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="checkout-header">
+        <h1>WagosMatrix</h1>
+        <p>Algorithmic Execution Engine</p>
+    </div>
+
+    <!-- CHECKOUT GRID -->
+    <div class="checkout-container">
+        
+        <!-- LEFT: ORDER SUMMARY -->
+        <div class="card-panel">
+            <div class="panel-title">Order Summary</div>
+            
+            <div class="product-info">
+                <div class="product-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 4l3 12h14l3-12-6 7-4-5-4 5-6-7z"/>
+                        <path d="M5 21h14"/>
+                    </svg>
+                </div>
+                <div class="product-details">
+                    <div class="product-name">WagosMatrix Indicator</div>
+                    <div class="product-sub">Lifetime Access</div>
+                </div>
+                <div class="pricing-card">
+                    <span class="discount-badge">50% OFF LAUNCH</span>
+                    <div class="price-container">
+                        <span class="original-price" style="text-decoration: line-through; opacity: 0.5;">$78</span>
+                        <span class="current-price" style="font-size: 2rem; font-weight: bold;">$39</span>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="summary-list">
+                <li><span>Access Type</span> <span>Lifetime</span></li>
+                <li><span>Usage</span> <span>Unlimited</span></li>
+                <li><span>Updates</span> <span>Included</span></li>
+                <li><span>Support</span> <span>Priority</span></li>
+            </ul>
+
+            <div class="total-row">
+                <div class="total-label">TOTAL</div>
+                <div class="total-amount">$39.00</div>
+            </div>
+
+            <div class="benefits-row">
+                <div class="benefit-item">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Lifetime Access
+                </div>
+                <div class="benefit-item">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Free Updates
+                </div>
+                <div class="benefit-item">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Priority Support
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: CRYPTO PAYMENT -->
+        <div class="card-panel">
+            <!-- WagosMatrix Indicator Checkout Card -->
+            <div class="checkout-card">
+              <h2>Get WagosMatrix Indicator Access</h2>
+              <p class="subtitle">Transfer <strong>$39.00 USDT</strong> using any of the methods below, then submit your details to receive access.</p>
+
+              <div style="color: #b2b8c2; font-size: 0.9rem; margin-bottom: 15px;">
+                <p><strong>How to order:</strong></p>
+                <ol style="padding-left: 20px; line-height: 1.6;">
+                  <li>Copy one of the payment addresses below.</li>
+                  <li>Send <strong>$39.00 USDT</strong> using your crypto app.</li>
+                  <li>Click the blue Telegram button below to send your transaction proof and claim access.</li>
+                </ol>
+              </div>
+
+              <div class="payment-methods">
+                <!-- Binance Pay ID -->
+                <div class="payment-box">
+                  <div class="box-info">
+                    <span class="label">Binance Pay ID / UID:</span>
+                    <code id="pay-id">934109329</code>
+                  </div>
+                  <button type="button" class="copy-btn" onclick="copyToClipboard('pay-id', this)">Copy</button>
+                </div>
+
+                <!-- USDT TRC20 -->
+                <div class="payment-box">
+                  <div class="box-info">
+                    <span class="label">USDT Address (Tron / TRC20):</span>
+                    <code id="trc20-addr">TKsrPoBxzqdGLe5spf16sUhd9p5skU5Jzk</code>
+                  </div>
+                  <button type="button" class="copy-btn" onclick="copyToClipboard('trc20-addr', this)">Copy</button>
+                </div>
+
+                <!-- USDT BEP20 -->
+                <div class="payment-box">
+                  <div class="box-info">
+                    <span class="label">USDT Address (BNB Smart Chain / BEP20):</span>
+                    <code id="bep20-addr">0xdf52976d19c17c7621d4566f56f4979e2d5efda6</code>
+                  </div>
+                  <button type="button" class="copy-btn" onclick="copyToClipboard('bep20-addr', this)">Copy</button>
+                </div>
+              </div>
+
+              <hr class="divider">
+
+              <!-- UPDATED TELEGRAM ACTION BUTTON -->
+              <a href="https://t.me/WagosGGs" target="_blank" class="telegram-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.25.38-.51 1.07-.78 4.18-1.82 6.97-3.02 8.37-3.61 3.98-1.66 4.81-1.95 5.35-1.96.12 0 .38.03.55.17.14.12.18.28.2.45-.02.07-.02.16-.04.29z"/>
+                </svg>
+                <span>Submit Proof & Claim Access</span>
+              </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TRUST BADGES -->
+    <div class="trust-footer" style="display: flex; gap: 40px; justify-content: center; padding: 20px; color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 20px;">
+        <div class="trust-badge" style="display: flex; align-items: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0 0 1.042-.133-2.052-.382-3.016z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Secure Checkout
+        </div>
+        <div class="trust-badge" style="display: flex; align-items: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Encrypted Payment
+        </div>
+        <div class="trust-badge" style="display: flex; align-items: center; gap: 8px;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            100% Safe & Secure
+        </div>
+    </div>
+
+    <script src="matrix-bg.js"></script>
+
+    <script>
+      function copyToClipboard(elementId, btnElement) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const originalText = btnElement.innerText;
+          btnElement.innerText = "Copied!";
+          btnElement.style.background = "#00e5ff";
+          setTimeout(() => {
+            btnElement.innerText = originalText;
+            btnElement.style.background = "linear-gradient(90deg, #00b4d8, #00e5ff)";
+          }, 2000);
+        });
+      }
+    </script>
+
+</body>
+</html>

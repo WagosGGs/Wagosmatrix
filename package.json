@@ -1,0 +1,20 @@
+{
+  "name": "wagosmatrix-website",
+  "version": "1.0.0",
+  "description": "WagosMatrix Algorithmic Trading Indicator Website",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "deploy:netlify": "netlify deploy --prod",
+    "deploy:vercel": "vercel --prod"
+  },
+  "keywords": [
+    "trading",
+    "algorithmic",
+    "indicator",
+    "forex",
+    "cryptocurrency"
+  ],
+  "author": "WagosMatrix",
+  "license": "All rights reserved"
+}

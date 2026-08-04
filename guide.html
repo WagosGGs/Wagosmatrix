@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WagosMatrix Indicator - Guide</title>
+    <style>
+        /* CORE SETTINGS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        :root {
+            --bg-primary: #010409;
+            --bg-secondary: #030814;
+            --bg-card: #060d1e;
+            --border-color: #0f1e38;
+            --border-card: #0f1e38;
+            --text-primary: #ffffff;
+            --text-secondary: #8a9ba8;
+            --text-muted: #627585;
+            --accent-cyan: #00e5ff;
+            --accent-cyan-glow: rgba(0, 229, 255, 0.4);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* NAVIGATION BAR */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 40px;
+            background-color: rgba(5, 1, 10, 0.95);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            gap: 50px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: radial-gradient(circle, var(--accent-cyan-glow) 0%, rgba(0,0,0,0) 70%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.8));
+        }
+
+        .logo-text {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+            transition: color 0.2s ease;
+            position: relative;
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            color: var(--accent-cyan);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -21px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent-cyan);
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+
+        /* HEADER */
+        .guide-header {
+            text-align: center;
+            padding: 100px 20px 60px;
+            background: radial-gradient(ellipse at 50% 30%, rgba(0, 229, 255, 0.08) 0%, rgba(5, 1, 10, 1) 70%);
+        }
+
+        .guide-header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            text-shadow: 0 0 30px rgba(0, 229, 255, 0.6);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .guide-header p {
+            color: var(--text-secondary);
+            letter-spacing: 3px;
+            font-size: clamp(0.85rem, 1.5vw, 1rem);
+            text-transform: uppercase;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* SECTIONS */
+        .guide-section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* The dark background for the whole guide section */
+        .video-section {
+            padding: 60px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+
+
+        /* The Glowing Container */
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            border-radius: 12px;
+            padding: 3px;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2),
+                        0 0 60px rgba(0, 229, 255, 0.1);
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.3) 0%, rgba(6, 13, 30, 0.6) 100%);
+            overflow: hidden;
+            z-index: 2;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        /* Ensure the video fits perfectly inside the glow */
+        .video-container video,
+        .video-container iframe {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            display: block;
+            outline: none;
+            border: none;
+            background-color: #000000;
+        }
+
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            font-weight: 700;
+        }
+
+        .section-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 40px;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .section-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+
+        .section-text {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.9;
+            margin-bottom: 30px;
+        }
+
+        /* CHART PLACEHOLDER */
+        .chart-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.05) 0%, rgba(5, 1, 10, 0.8) 100%);
+            border: 1px solid var(--border-card);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-placeholder::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(90deg, transparent 49%, rgba(0, 229, 255, 0.1) 50%, transparent 51%),
+                linear-gradient(0deg, transparent 49%, rgba(0, 229, 255, 0.1) 50%, transparent 51%);
+            background-size: 40px 40px;
+            opacity: 0.3;
+        }
+
+        .chart-placeholder-text {
+            position: relative;
+            z-index: 1;
+            color: var(--accent-cyan);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px dashed var(--border-card);
+            padding: 20px 40px;
+            background: rgba(5, 1, 10, 0.8);
+        }
+
+        /* PERFORMANCE GRID */
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .performance-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 8px;
+            padding: 35px 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .performance-card:hover {
+            border-color: rgba(0, 229, 255, 0.4);
+            transform: translateY(-5px);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+        }
+
+        .performance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .performance-card:hover::before {
+            opacity: 1;
+        }
+
+        .asset-badge {
+            display: inline-block;
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--accent-cyan);
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 2px;
+            margin-bottom: 20px;
+        }
+
+        .performance-card h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .performance-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* STATS BANNER */
+        .stats-banner {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+            padding: 40px;
+            background: rgba(0, 229, 255, 0.02);
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            stroke: var(--accent-cyan);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.5));
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .stat-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* CTA SECTION */
+        .cta-section {
+            padding: 120px 20px;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 50%, rgba(0, 229, 255, 0.1) 0%, rgba(5, 1, 10, 1) 70%);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(90deg, #00b4d8, #00e5ff);
+            color: #010409;
+            padding: 25px 60px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 0 30px rgba(0, 229, 255, 0.6),
+                0 0 60px rgba(0, 229, 255, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(90deg, #00d4e8, #00f5ff);
+            box-shadow: 
+                0 0 40px rgba(0, 229, 255, 0.8),
+                0 0 80px rgba(0, 229, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                gap: 20px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+            .nav-link {
+                font-size: 0.8rem;
+            }
+            .guide-header {
+                padding: 60px 20px 40px;
+            }
+            .guide-header h1 {
+                letter-spacing: 4px;
+            }
+            .section-content {
+                padding: 25px 20px;
+            }
+            .performance-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* MATRIX BACKGROUND */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo-container">
+            <div class="logo-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 4l3 12h14l3-12-6 7-4-5-4 5-6-7z"/>
+                    <path d="M5 21h14"/>
+                </svg>
+            </div>
+            <span class="logo-text">WagosMatrix</span>
+        </a>
+
+        <ul class="nav-links">
+            <li class="nav-item">
+                <a href="/index.html" class="nav-link">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    Home
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link active">
+                    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Guide
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/checkout.html" class="nav-link">
+                    <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    Pricing
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="guide-header">
+        <h1>Indicator Guide</h1>
+        <p>Performance, Execution Mechanics, and System Architecture</p>
+    </div>
+
+    <!-- SECTION 1: EXECUTION MECHANICS -->
+    <section class="guide-section">
+        <h2 class="section-title">Execution Mechanics</h2>
+        <div class="section-content">
+            <p class="section-text">
+                The WagosMatrix does not gamble; it maps true institutional market structure. It does not trade for you, it arms you. The engine calculates real-time volatility and plots exact, non-repainting Risk-to-Reward (R:R) targets directly on your chart. It identifies structural shifts and momentum exhaustion, printing reversal zones before retail traders even see the trend change. You get the exact mathematical parameters needed to execute manual entries with zero hesitation.
+            </p>
+            <!-- STATS BANNER -->
+            <div class="stats-banner">
+                <div class="stat-item">
+                    <div class="stat-number-row">
+                        <svg class="stat-icon" viewBox="0 0 24 24">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                        <div class="stat-number" data-target="20">0</div>
+                    </div>
+                    <div class="stat-subtitle">Active Traders</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number-row">
+                        <svg class="stat-icon" viewBox="0 0 24 24">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        <div class="stat-number" data-target="170">0</div>
+                    </div>
+                    <div class="stat-subtitle">Signals Generated</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number-row">
+                        <svg class="stat-icon" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <div class="stat-number">All</div>
+                    </div>
+                    <div class="stat-subtitle">Markets Covered</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO SECTION -->
+    <section class="guide-section video-section">
+        <div class="video-container">
+            <video controls>
+                <source src="GOLD.mp4" type="video/mp4">
+            </video>
+        </div>
+    </section>
+
+    <!-- SECTION 2: ASSET PERFORMANCE PROOF -->
+    <section class="guide-section">
+        <h2 class="section-title">Asset Performance Proof</h2>
+        <div class="performance-grid">
+            <!-- XAUUSD -->
+            <div class="performance-card">
+                <span class="asset-badge">XAUUSD</span>
+                <h3>High-Volatility Targeting</h3>
+                <p>Gold hunts stops. The matrix filters out retail noise by tracking volume anomalies and printing dynamic volatility bands. It allows you to scale your lot size safely against erratic structure, keeping you out of false breakouts.</p>
+            </div>
+
+            <!-- AUDUSD -->
+            <div class="performance-card">
+                <span class="asset-badge">AUDUSD</span>
+                <h3>Trend Continuation</h3>
+                <p>The Aussie dollar responds strongly to commodity price movements and risk sentiment. The engine captures these macro shifts by tracking correlation breaks and structural momentum, allowing you to ride extended trends with precise trailing volatility bands.</p>
+            </div>
+
+            <!-- EURUSD -->
+            <div class="performance-card">
+                <span class="asset-badge">EURUSD</span>
+                <h3>Range Precision</h3>
+                <p>The algorithmic standard. WagosMatrix identifies true range deviations during the London and New York session overlaps, establishing razor-thin stop-loss parameters for high-probability, high-R:R setups.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: RISK MITIGATION -->
+    <section class="guide-section">
+        <h2 class="section-title">Risk Mitigation & Broker Defense</h2>
+        <div class="section-content">
+            <p class="section-text">
+                Brokers hunt your stops. Most retail technical analysis fails because it ignores the real-world execution environment. WagosMatrix utilizes adaptive volatility bands that account for aggressive broker spread widening. By visualizing exactly where the spread will likely hunt retail liquidity, the indicator allows you to front-run slippage. You place your stops where the market structure is mathematically invalidated, not just where the broker wants to wick you out.
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // Intersection Observer for scroll-triggered animation
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+
+        const animateNumbers = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number[data-target]');
+                    
+                    statNumbers.forEach(stat => {
+                        const target = parseInt(stat.getAttribute('data-target'));
+                        const duration = 2000; // 2 seconds
+                        const startTime = performance.now();
+                        
+                        const easeOutQuart = (t) => {
+                            return 1 - Math.pow(1 - t, 4);
+                        };
+                        
+                        const updateNumber = (currentTime) => {
+                            const elapsed = currentTime - startTime;
+                            const progress = Math.min(elapsed / duration, 1);
+                            const easedProgress = easeOutQuart(progress);
+                            const currentNumber = Math.floor(easedProgress * target);
+                            
+                            stat.textContent = currentNumber;
+                            
+                            if (progress < 1) {
+                                requestAnimationFrame(updateNumber);
+                            } else {
+                                stat.textContent = target + '+';
+                            }
+                        };
+                        
+                        requestAnimationFrame(updateNumber);
+                    });
+                    
+                    observer.unobserve(entry.target);
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(animateNumbers, observerOptions);
+        const statsBanner = document.querySelector('.stats-banner');
+        
+        if (statsBanner) {
+            observer.observe(statsBanner);
+        }
+    </script>
+    <script src="matrix-bg.js"></script>
+
+</body>
+</html>
